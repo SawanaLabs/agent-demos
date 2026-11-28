@@ -1,3 +1,6 @@
+import json
+
+import httpx
 import pytest
 from langchain_core.messages import HumanMessage
 
@@ -45,6 +48,31 @@ def test_openai_models_require_platform_credentials_even_with_gateway(monkeypatc
         monkeypatch.setenv("LANGGRAPH_AGENT_MODEL", model_id)
         with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
             _create_chat_model()
+
+
+def test_platform_http_hook_records_only_safe_response_metadata(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-secret")
+    monkeypatch.setenv("LANGGRAPH_AGENT_MODEL", "openai/gpt-5-mini")
+    model = _create_chat_model()
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(429, headers={"x-request-id": "req_fixture123"})
+    )
+    with httpx.Client(event_hooks=model.http_client.event_hooks, transport=transport) as client:
+        body = {"model": "gpt-5-mini", "messages": ["private input"]}
+        response = client.post("https://api.openai.com/v1/chat/completions", json=body)
+        client.post("https://ai-gateway.vercel.sh/v1/chat/completions", json=body)
+
+    assert response.status_code == 429
+    record = json.loads(capsys.readouterr().out)
+    assert record.pop("timestamp")
+    assert record == {
+        "endpoint": "/v1/chat/completions",
+        "event": "openai.platform_response",
+        "http_status": 429,
+        "model": "gpt-5-mini",
+        "openai_request_id": "req_fixture123",
+        "service": "agent_demos_langgraph",
+    }
 
 
 def test_other_models_keep_the_gateway_route(monkeypatch) -> None:

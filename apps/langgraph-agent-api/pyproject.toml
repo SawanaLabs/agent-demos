@@ -10,6 +10,7 @@ dependencies = [
     "langgraph>=1.2.2",
     "langgraph-api>=0.9.0,<0.10.0",
     "langgraph-cli[inmem]>=0.4.26",
+    "openai>=2,<3",
     "python-dotenv>=1.2.2",
 ]
 

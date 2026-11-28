@@ -18,6 +18,7 @@ const forbiddenTokens = [
   "googletagmanager.com",
   "gtag(",
   "gtag (",
+  "openai.platform_response",
   "renderDevelopmentObservabilityMetrics",
   "runtimeErrorLogger",
   "sendGAEvent",

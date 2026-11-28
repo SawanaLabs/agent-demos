@@ -801,6 +801,7 @@ dependencies = [
     { name = "langgraph" },
     { name = "langgraph-api" },
     { name = "langgraph-cli", extra = ["inmem"] },
+    { name = "openai" },
     { name = "python-dotenv" },
 ]
 
@@ -818,6 +819,7 @@ requires-dist = [
     { name = "langgraph", specifier = ">=1.2.2" },
     { name = "langgraph-api", specifier = ">=0.9.0,<0.10.0" },
     { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.26" },
+    { name = "openai", specifier = ">=2,<3" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
 ]
 

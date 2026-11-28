@@ -9,6 +9,8 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+from langgraph_agent.openai_observability import platform_http_clients
+
 DEFAULT_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh/v1"
 DEFAULT_MODEL = "openai/gpt-5-mini"
 INTEGRATION_REQUEST_MARKERS = (
@@ -133,11 +135,17 @@ def _create_chat_model() -> ChatOpenAI:
         openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
         if not openai_key:
             raise RuntimeError("OPENAI_API_KEY is required for OpenAI Platform.")
+        http_client, http_async_client = platform_http_clients(
+            os.getenv("OPENAI_PROXY") or None
+        )
         return ChatOpenAI(
             api_key=openai_key,
             base_url="https://api.openai.com/v1",
+            http_async_client=http_async_client,
+            http_client=http_client,
             max_retries=0,
             model=model.removeprefix("openai/"),
+            openai_proxy=None,
             streaming=True,
         )
 

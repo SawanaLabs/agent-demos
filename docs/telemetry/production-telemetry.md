@@ -1,19 +1,26 @@
 ---
 title: Production Telemetry
 description: GA4 product analytics and Vercel Runtime Logs contracts for the published Agent Demos site.
-updateAt: 2026-11-11
+updateAt: 2026-11-28
 ---
 
 # Production Telemetry
 
-## Two Independent Planes
+## Telemetry Planes
 
 | Plane | Purpose | Transport | Repository-owned payload must not contain |
 | --- | --- | --- | --- |
 | Product Analytics | Understand feature use and pseudonymous page/event journeys | `@next/third-parties/google` and GA4 | custom `demo_action` fields with failures, prompts, internal IDs, URLs, or arbitrary text; automatic pageviews keep GA4's standard URL/referrer fields |
 | Deployed Runtime Error Logging | Diagnose final provider/tool/storage/runtime/client-boundary failures | one-line JSON through `console.error` and Vercel Runtime Logs | raw errors, message, stack, cause, request bodies, secrets, user content |
+| OpenAI Platform Response Logging | Correlate direct server-side calls with provider evidence | one-line `openai.platform_response` JSON in Vercel Runtime Logs | raw headers, request or response bodies, secrets, user content |
 
 Do not send success/failure outcomes to GA4 and do not write ordinary success lifecycle logs.
+
+## OpenAI Platform Response Logging
+
+Search production Runtime Logs for `openai.platform_response` in `ai-sdk-6-ai-elements-demos` (Web and Eve) and `agent-demos-langgraph-agent-api` (LangGraph). Each record identifies the runtime, UTC time, fixed upstream API path, HTTP status, model when available, and [OpenAI `x-request-id`](https://developers.openai.com/api/reference/overview#debugging-requests) when present and valid. Use the Vercel deployment and invocation metadata to trace the host request. Only direct OpenAI Platform responses on the allowlisted server endpoints are recorded. Browser-side Realtime events are outside this coverage. `/v1/realtime/client_secrets` records credential minting only.
+
+These events record upstream HTTP responses. Use the existing runtime errors to investigate failures after streaming starts. For usage evidence, compare the UTC window, operation, and model with the Agent Demos project in the OpenAI Usage dashboard. Use organization billing evidence for credit redemption and report project-level attribution only when billing supports it.
 
 ## Environment Contract
 
